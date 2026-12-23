@@ -46,6 +46,28 @@ const timelineProjects = [
   },
 ];
 
+// Fetch the total commit count straight from GitHub. The shared
+// github-readme-stats service often fails on include_all_commits=true.
+async function loadCommitCount(root) {
+  const el = root.querySelector("[data-github-commits]");
+  if (!el) return;
+  try {
+    const user = encodeURIComponent(el.dataset.githubCommits);
+    const res = await fetch(
+      `https://api.github.com/search/commits?q=author:${user}&per_page=1`
+    );
+    if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
+    const { total_count: total } = await res.json();
+    el.querySelector("[data-commit-count]").textContent =
+      total.toLocaleString("en");
+    el.hidden = false;
+    // The timeline positions its bullets from layout, so realign them
+    window.dispatchEvent(new Event("resize"));
+  } catch (err) {
+    console.error("Could not load commit count:", err);
+  }
+}
+
 // Build the interactive timeline inside #timeline-root
 export async function initTimeline() {
   const root = document.getElementById("timeline-root");
@@ -218,6 +240,8 @@ export async function initTimeline() {
     alignBulletsToLine();
     updateTrackerPosition();
   });
+
+  loadCommitCount(root); // not awaited: must not hold up the timeline
 
   // Update tracker while scrolling (bullets move in viewport)
   window.addEventListener("scroll", updateTrackerPosition, { passive: true });
