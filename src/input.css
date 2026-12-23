@@ -44,4 +44,19 @@
   animation: contactPulse 2.4s ease-in-out infinite;
 }
 
+/* Commit row that continues the github-readme-stats card (467x170) */
+.github-commit-row {
+  margin-top: calc(-15 / 467 * 100%); /* overlap the card's bottom padding */
+}
 
+.github-commit-row text {
+  font: 700 14px "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+  fill: #e2e8f0;
+}
+
+/* The card uses a smaller size in Firefox, so match it */
+@supports (-moz-appearance: auto) {
+  .github-commit-row text {
+    font-size: 12px;
+  }
+}
